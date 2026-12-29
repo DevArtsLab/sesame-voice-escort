@@ -44,6 +44,7 @@ browser (index.html) ←→ server.py (localhost) ←→ Sesame device API
 ```
 server.py                     stdlib-only HTTP server + Sesame forwarder
 index.html                    single-file UI (record, upload, history, test)
+sesame-note                   CLI uploader for the same device endpoint; install with `cp sesame-note ~/.local/bin/`
 config.example.json           config template
 config.json                   local credentials (gitignored)
 setup-certs.sh                builds certs/ca-bundle.pem (TLS-inspection roots)
@@ -81,6 +82,14 @@ settings page in the Sesame app.
 `tts_voice` is optional: any `say -v` name (see `say -v '?'`), used by the
 type-and-speak input.
 
+`sesame-note` reads `SESAME_DEVICE_URL` / `SESAME_DEVICE_SECRET` from the
+environment first, then the macOS Keychain under service `devartslab-sesame`:
+
+```bash
+security add-generic-password -s devartslab-sesame -a SESAME_DEVICE_URL -w '<device-url>'
+security add-generic-password -s devartslab-sesame -a SESAME_DEVICE_SECRET -w '<device-secret>'
+```
+
 ## TLS inspection note
 
 On networks with TLS inspection (Cloudflare Gateway, Zscaler, Netskope),
@@ -91,7 +100,6 @@ when present.
 
 ## Related
 
-- `~/.local/bin/sesame-note` - CLI uploader for the same device endpoint
 - `../kaiku-menubar-recorder` - native menu-bar recorder clone, kept for a
   possible future Swift port
 - Devin MCP: `sesame-voice-escort` server (needs a fresh setup-link JWT)
