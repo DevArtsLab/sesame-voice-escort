@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Send a voice recording to Sesame Voice Capture.
 # Usage:
-#   sesame-note <audio-file>            Upload a recording (m4a, aac, mp3, wav, ogg, webm, flac; max 10 MB)
+#   sesame-note <audio-file>            Upload a recording (m4a, aac, mp3, wav, ogg, opus, webm, flac; max 10 MB)
 #   sesame-note --test                  Ping the device endpoint (X-Voice-Capture-Test)
 #   sesame-note --record <file.m4a>     Record from the default mic via afrecord, then upload
 # Optional: SESAME_NOTE_RECORDED_AT=<unix-ms> dates a note that arrives late.
@@ -23,7 +23,7 @@ content_type_for() {
     m4a|aac)          echo "audio/mp4" ;;
     mp3)              echo "audio/mpeg" ;;
     wav)              echo "audio/wav" ;;
-    ogg)              echo "audio/ogg" ;;
+    ogg|opus)         echo "audio/ogg" ;;
     webm)             echo "audio/webm" ;;
     flac)             echo "audio/flac" ;;
     *)                echo "application/octet-stream" ;;
@@ -39,9 +39,10 @@ upload() {
   local -a extra=()
   [ -n "${SESAME_NOTE_RECORDED_AT:-}" ] && extra+=(-H "X-Recorded-At: $SESAME_NOTE_RECORDED_AT")
   curl -fsS -X POST "$DEVICE_URL" \
+    -A "sesame-voice-escort/1.0 (macOS; +https://capture.sesameai.app)" \
     -H "Authorization: Bearer $DEVICE_SECRET" \
     -H "Content-Type: $(content_type_for "$file")" \
-    "${extra[@]}" \
+    ${extra[@]+"${extra[@]}"} \
     --data-binary @"$file"
   echo "sent: $file"
 }
@@ -49,6 +50,7 @@ upload() {
 case "${1:-}" in
   --test)
     curl -fsS -o /dev/null -w 'test ping: HTTP %{http_code}\n' -X POST "$DEVICE_URL" \
+      -A "sesame-voice-escort/1.0 (macOS; +https://capture.sesameai.app)" \
       -H "Authorization: Bearer $DEVICE_SECRET" \
       -H "X-Voice-Capture-Test: true"
     ;;
